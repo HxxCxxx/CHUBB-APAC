@@ -1,0 +1,44 @@
+@CHUBBbackend_HostAddress = http://localhost:5275
+
+### List policies (defaults: page=1, size=20, sort=policyNumber,asc)
+GET {{CHUBBbackend_HostAddress}}/api/v1/policies
+Accept: application/json
+
+###
+
+### List policies with paging, sorting, filtering and search
+GET {{CHUBBbackend_HostAddress}}/api/v1/policies?page=1&size=10&sort=premiumAmount,desc&status=Active&lineOfBusiness=Marine&region=Singapore&effectiveDateFrom=2025-01-01&effectiveDateTo=2026-12-31&search=Tan
+Accept: application/json
+
+###
+
+### Get a single policy by ID
+GET {{CHUBBbackend_HostAddress}}/api/v1/policies/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+
+### Bulk flag policies for review
+PATCH {{CHUBBbackend_HostAddress}}/api/v1/policies/flag
+Content-Type: application/json
+
+{
+  "ids": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "flag": true
+}
+
+###
+
+### Aggregated summary statistics
+GET {{CHUBBbackend_HostAddress}}/api/v1/policies/summary
+Accept: application/json
+
+###
+
+### Summary statistics filtered to a subset of policies
+GET {{CHUBBbackend_HostAddress}}/api/v1/policies/summary?status=Active&region=Japan
+Accept: application/json
+
+###

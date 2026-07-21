@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  chubbbackend:
+    build:
+      context: ..
+      dockerfile: CHUBBbackend/Dockerfile
+    ports:
+      - "5275:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ENABLE_SWAGGER=true
+      # Points at the SQL Server running on your Windows machine (matches the
+      # "Server=HANCHIN" connection string in appsettings.json). host.docker.internal
+      # is the special DNS name Docker gives containers to reach the host machine.
+      - ConnectionStrings__Chubb_APAC=Server=host.docker.internal;Database=Chubb_APAC;User Id=sa;Password=;TrustServerCertificate=True;
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: []

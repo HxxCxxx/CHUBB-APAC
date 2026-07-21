@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CHUBBbackend/CHUBBbackend.csproj" />
+  <Project Path="CHUBBbackend.Tests/CHUBBbackend.Tests.csproj" />
+</Solution>

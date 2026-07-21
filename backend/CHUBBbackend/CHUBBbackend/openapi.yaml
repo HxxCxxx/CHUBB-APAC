@@ -1,0 +1,307 @@
+openapi: 3.0.3
+info:
+  title: CHUBB APAC Policy Management API
+  description: >
+    BFF service for the CHUBB APAC Policy Management Platform. Exposes policy
+    listing, lookup, bulk flag-for-review, and aggregated summary statistics.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5275
+    description: Local development
+tags:
+  - name: Policies
+paths:
+  /api/v1/policies:
+    get:
+      tags: [Policies]
+      summary: List policies
+      description: >
+        Paginated, sortable, filterable list of policies with free-text
+        search across policy number, policyholder name, and underwriter.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/LineOfBusiness'
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/EffectiveDateFrom'
+        - $ref: '#/components/parameters/EffectiveDateTo'
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          description: Paged list of policies matching the query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedResultOfPolicy'
+        '400':
+          description: Invalid status or lineOfBusiness filter value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+
+  /api/v1/policies/{id}:
+    get:
+      tags: [Policies]
+      summary: Get a single policy by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The requested policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '404':
+          description: No policy exists with the given ID
+
+  /api/v1/policies/flag:
+    patch:
+      tags: [Policies]
+      summary: Bulk flag or unflag policies for review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlagRequest'
+      responses:
+        '200':
+          description: Whether the flag update was applied successfully
+          content:
+            application/json:
+              schema:
+                type: boolean
+
+  /api/v1/policies/summary:
+    get:
+      tags: [Policies]
+      summary: Aggregated policy statistics
+      description: >
+        Counts by status, total premium by line of business, and a count of
+        policies expiring within the next 30 days. Honors the same filters as
+        the list endpoint (paging and sort are accepted but have no effect).
+      parameters:
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/LineOfBusiness'
+        - $ref: '#/components/parameters/Region'
+        - $ref: '#/components/parameters/EffectiveDateFrom'
+        - $ref: '#/components/parameters/EffectiveDateTo'
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          description: Aggregated statistics for policies matching the filters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicySummary'
+        '400':
+          description: Invalid status or lineOfBusiness filter value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+
+components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: 1-based page number
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+    Size:
+      name: size
+      in: query
+      description: Page size, clamped server-side to a maximum of 100
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    Sort:
+      name: sort
+      in: query
+      description: >
+        Field and direction, e.g. `premiumAmount,desc`. Sortable fields:
+        policyNumber (default), policyholderName, lineOfBusiness, status,
+        premiumAmount, effectiveDate, expiryDate, region, createdAt.
+      schema:
+        type: string
+        example: premiumAmount,desc
+    Status:
+      name: status
+      in: query
+      schema:
+        $ref: '#/components/schemas/StatusEnum'
+    LineOfBusiness:
+      name: lineOfBusiness
+      in: query
+      schema:
+        $ref: '#/components/schemas/LineOfBusinessEnum'
+    Region:
+      name: region
+      in: query
+      schema:
+        type: string
+        enum: [Singapore, Hong Kong, Australia, Japan, Thailand, Indonesia, Malaysia, Philippines]
+    EffectiveDateFrom:
+      name: effectiveDateFrom
+      in: query
+      schema:
+        type: string
+        format: date
+    EffectiveDateTo:
+      name: effectiveDateTo
+      in: query
+      schema:
+        type: string
+        format: date
+    Search:
+      name: search
+      in: query
+      description: Free-text match against policyNumber, policyholderName, and underwriter
+      schema:
+        type: string
+
+  schemas:
+    StatusEnum:
+      type: string
+      enum: [Active, Expired, Pending, Cancelled]
+    LineOfBusinessEnum:
+      type: string
+      enum: [Property, Casualty, "A&H", Marine]
+
+    Policy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        policyNumber:
+          type: string
+          pattern: '^POL-\d{6}$'
+          example: POL-000123
+        policyholderName:
+          type: string
+        lineOfBusiness:
+          $ref: '#/components/schemas/LineOfBusinessEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        premiumAmount:
+          type: number
+          format: decimal
+          minimum: 1000
+          maximum: 5000000
+        currency:
+          type: string
+          enum: [USD, SGD, HKD, AUD, JPY, THB]
+        effectiveDate:
+          type: string
+          format: date
+        expiryDate:
+          type: string
+          format: date
+        region:
+          type: string
+          enum: [Singapore, Hong Kong, Australia, Japan, Thailand, Indonesia, Malaysia, Philippines]
+        underwriter:
+          type: string
+          nullable: true
+        flaggedForReview:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - policyNumber
+        - policyholderName
+        - lineOfBusiness
+        - status
+        - premiumAmount
+        - currency
+        - effectiveDate
+        - expiryDate
+        - region
+        - flaggedForReview
+        - createdAt
+        - updatedAt
+
+    PagedResultOfPolicy:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Policy'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+
+    FlagRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        flag:
+          type: boolean
+      required:
+        - ids
+        - flag
+
+    PolicySummary:
+      type: object
+      properties:
+        totalPolicies:
+          type: integer
+        countsByStatus:
+          type: object
+          additionalProperties:
+            type: integer
+          example:
+            Active: 80
+            Expired: 52
+            Pending: 40
+            Cancelled: 32
+        totalPremiumByLineOfBusiness:
+          type: object
+          additionalProperties:
+            type: number
+            format: decimal
+          example:
+            Property: 41250000
+            Casualty: 3800000
+            "A&H": 9120000
+            Marine: 12000000
+        expiringSoonCount:
+          type: integer
+        expiringSoonWindowDays:
+          type: integer
+
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: string

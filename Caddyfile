@@ -1,0 +1,13 @@
+{$DOMAIN} {
+	encode gzip
+
+	# API requests go to the backend container
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	# everything else is the frontend static site
+	handle {
+		reverse_proxy frontend:80
+	}
+}

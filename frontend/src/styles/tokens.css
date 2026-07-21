@@ -1,0 +1,92 @@
+/* Design tokens — single source of truth for both themes.
+   The active theme is set as data-theme on <html> (see index.html + useTheme). */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-sunken: #eef1f5;
+
+  /* Text */
+  --text: #1b2430;
+  --text-muted: #55606f;
+
+  /* Borders */
+  --border: #d9dee6;
+  --border-strong: #b6bfcc;
+
+  /* Brand / actions */
+  --accent: #0f62fe;
+  --accent-hover: #0043ce;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e6eeff;
+
+  /* Feedback */
+  --danger: #b3261e;
+  --danger-soft: #fbdedc;
+  --success-soft: #d7f0e1;
+  --success-text: #0b5132;
+  --warning-soft: #fcefd3;
+  --warning-text: #6e4a04;
+  --neutral-soft: #e8ebf0;
+  --neutral-text: #414b59;
+
+  /* Effects */
+  --focus-ring: #0f62fe;
+  --shadow: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+  --skeleton-base: #e4e8ee;
+  --skeleton-sheen: #f3f5f9;
+
+  /* Shape & rhythm */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Type */
+  --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-2xl: 2rem;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #10151d;
+  --surface: #1a212c;
+  --surface-sunken: #141a24;
+
+  --text: #e7ecf3;
+  --text-muted: #9aa6b5;
+
+  --border: #2b3442;
+  --border-strong: #3d4859;
+
+  --accent: #6ea1ff;
+  --accent-hover: #8fb5ff;
+  --accent-contrast: #0c1524;
+  --accent-soft: #1d2c47;
+
+  --danger: #ff8a80;
+  --danger-soft: #47201d;
+  --success-soft: #143526;
+  --success-text: #7fdcaa;
+  --warning-soft: #3d2f10;
+  --warning-text: #ecc571;
+  --neutral-soft: #262f3c;
+  --neutral-text: #b9c3d0;
+
+  --focus-ring: #8fb5ff;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  --skeleton-base: #232c39;
+  --skeleton-sheen: #2d3745;
+}
